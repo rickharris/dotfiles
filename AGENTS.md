@@ -94,9 +94,11 @@ without changing anything:
 `LOG_LEVEL=debug npx renovate --platform=local`.
 
 Packages, preferences, hooks and the `bootstrap` task are only dry-run,
-because applying them installs software and changes system settings. After
-changing one, read what a dry run in a temp home prints for it, and say
-plainly that it was not applied.
+because applying them installs software and changes system settings.
+`tests/bootstrap_check.sh` only shows its dry run when it fails. After
+changing one, run `mise bootstrap --dry-run` with the temp directories
+described under "This checkout is live", read what it prints for the
+change, and say plainly that it was not applied.
 
 ## Layout
 

@@ -21,7 +21,7 @@ becomes mise's config directory.
 
    ```sh
    ~/.local/bin/mise bootstrap \
-     --from https://github.com/rickharris/dotfiles \
+     --from https://github.com/rickharris/dotfiles.git \
      --from-dir ~/src/github.com/rickharris/dotfiles \
      --config-dir home/dot-config/mise
    ```
@@ -32,7 +32,9 @@ becomes mise's config directory.
    `.pkg`.
 
 5. Open a new terminal, sign in to 1Password, and run `gh auth login` for
-   each GitHub account.
+   each GitHub account, the one you use most last. gh makes the account it
+   logged in last the active one, which git uses for every URL that does
+   not name an account. `gh auth switch` changes it later.
 
 6. On a personal Mac, sign in to the App Store and run `mise bootstrap`
    again. The first run skips the App Store apps, because the tool that
@@ -43,24 +45,28 @@ becomes mise's config directory.
 ## Keeping up to date
 
 `mise bootstrap --update` pulls this checkout and every repo the config
-declares, then applies everything. It only fast-forwards: local edits are
-left alone, and so is a checkout on a branch without an upstream.
+declares, then applies everything. It only fast-forwards: this checkout's
+local edits are left alone, and so is a checkout on a branch without an
+upstream. A repo the config declares, such as a private layer, is stricter:
+local changes there stop every run, `--update` or not, unless you add
+`--skip-dirty`.
 
 Without `--update`, `mise bootstrap` applies the checkout as it is. It
 installs what is missing but upgrades nothing; `mise bootstrap --upgrade`
 upgrades the packages and tools too. `mise self-update` updates mise
 itself. `mise bootstrap --dry-run` shows what a run would change, and
-`mise dot status` shows dotfile drift.
+`mise dot status` shows dotfile drift. A run leaves the link to a file that
+was deleted from the repo; `mise bootstrap --prune-dotfiles` removes it.
 
 A run puts back what the config sets, even if it was changed by hand since.
 That includes the Dock's apps. mise does not restart the apps whose
 preferences it changes; it says which ones to relaunch.
 
-The last step of every run is the `bootstrap` task in `config.toml`. It
-installs gh-stack and this repo's own tools, and moves the Neovim plugins to
-the revisions in `nvim-pack-lock.json`, so a plugin update that was pulled
-takes effect. Neovim on its own only does that for plugins that are not
-installed yet.
+Every run ends with the `bootstrap` task in `config.toml`, followed only by
+the modules' `final` hooks. The task installs gh-stack and this repo's own
+tools, and moves the Neovim plugins to the revisions in
+`nvim-pack-lock.json`, so a plugin update that was pulled takes effect.
+Neovim on its own only does that for plugins that are not installed yet.
 
 Renovate proposes updates to the tools in the mise configs, to the GitHub
 Actions, and to the Neovim plugins, by changing the commits in
@@ -102,6 +108,7 @@ Its README holds the commands that set it up. Log in to `<login>` with
 ```sh
 git clone https://<login>@github.com/<owner>/<repo>.git \
   ~/src/github.com/<owner>/<repo>
+mkdir -p ~/.config/mise/conf.d
 ln -s ~/src/github.com/<owner>/<repo> ~/.config/mise/conf.d/<name>
 mise bootstrap
 ```
@@ -144,8 +151,9 @@ first run installs nothing.
 
 4. Run the command from step 4 of "A new Mac", with
    `-E personal --save-env` on a personal Mac. mise uses the existing
-   checkout as it is. This first run sets the Dock to the apps in
-   `config.toml`.
+   checkout as it is, but only if its `origin` is that URL exactly, `.git`
+   included, as `dot` cloned it. This first run sets the Dock to the apps
+   in `config.toml`.
 
 5. On a work Mac, the private layer's checkout still has `dot`'s credential
    helper, and its `origin` does not name the account. With the layer's
@@ -155,6 +163,7 @@ first run installs nothing.
    git -C ~/src/github.com/<owner>/<repo> config --unset-all credential.helper
    git -C ~/src/github.com/<owner>/<repo> remote set-url origin \
      https://<login>@github.com/<owner>/<repo>.git
+   mkdir -p ~/.config/mise/conf.d
    ln -s ~/src/github.com/<owner>/<repo> ~/.config/mise/conf.d/<name>
    mise bootstrap
    ```
