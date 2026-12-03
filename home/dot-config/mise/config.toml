@@ -146,8 +146,9 @@ SearchProviderIdentifier = "com.duckduckgo"
 # https://underpassapp.com/news/2025/11/3.html
 InternalDebugHostedBlurMaterialInMediaControlsEnabled = false
 
-# The last step of every `mise bootstrap`, after the packages and tools are
-# installed. Each command skips what is already done.
+# Runs at the end of every `mise bootstrap`, after the packages and tools
+# are installed and before the final hooks. Each command skips what is
+# already done.
 [tasks.bootstrap]
 description = "Set up what the declarative parts of mise bootstrap cannot"
 run = [

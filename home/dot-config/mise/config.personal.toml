@@ -35,8 +35,9 @@ dot_prefix = true
 [bootstrap.hooks.final]
 run = [
   # Claude Code's native installer, not the Homebrew cask, which turns off
-  # its own auto-update.
-  "test -x ~/.local/bin/claude || curl -fsSL https://claude.ai/install.sh | bash",
+  # its own auto-update. pipefail, so a failed download fails the hook
+  # instead of handing bash nothing to run.
+  "set -o pipefail; test -x ~/.local/bin/claude || curl -fsSL https://claude.ai/install.sh | bash",
   # Open Karabiner-Elements the first time, so it can set itself up and ask
   # for the permissions it needs. After that it is running.
   "test ! -d /Applications/Karabiner-Elements.app || pgrep -qi karabiner || open /Applications/Karabiner-Elements.app",
