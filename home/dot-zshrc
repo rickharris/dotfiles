@@ -35,6 +35,10 @@ zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}' 'r:|[._-]=* r:|=*' 'l:|=* r:
 
 # Stop corepack writing packageManager into every project yarn or pnpm runs in
 export COREPACK_ENABLE_AUTO_PIN=0
+# mise's brew: packages install where Homebrew would, but mise does not put
+# that on PATH. It goes on before `mise activate`, which puts mise's tools
+# ahead of it, so a formula left from Homebrew cannot shadow a pinned tool.
+export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
 eval "$(mise activate zsh)"
 eval "$(zoxide init --cmd=j zsh)"
 source <(fzf --zsh)

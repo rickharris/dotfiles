@@ -34,11 +34,6 @@ taplo = "0.10.0"
 [settings]
 idiomatic_version_file_enable_tools = ["node"]
 
-# mise's brew: packages install where Homebrew would, but mise does not put
-# that on PATH. `mise activate` in .zshrc does it with this.
-[env]
-_.path = ["/opt/homebrew/bin", "/opt/homebrew/sbin"]
-
 # Links home/ into the home directory file by file, dot-foo as .foo.
 [dotfile_groups.home]
 root = "~/src/github.com/rickharris/dotfiles/home"
@@ -62,7 +57,6 @@ exclude = ["dot-config/mise"]
 "brew:killport" = "latest"
 "brew:powerlevel10k" = "latest"
 "brew:ripgrep" = "latest"
-"brew:shfmt" = "latest"
 "brew:tree-sitter-cli" = "latest"
 "brew:wget" = "latest"
 "brew:zsh-completions" = "latest"
@@ -159,11 +153,14 @@ description = "Set up what the declarative parts of mise bootstrap cannot"
 run = [
   # GitHub's CLI for stacked pull requests, a gh extension. Installing works
   # before any gh login, and says so when it is already installed.
-  "gh extension install github/gh-stack",
+  #
+  # The task finds mise's tools, but nothing else that is not on the PATH
+  # of the shell that started mise, so gh and mise are named by path.
+  "/opt/homebrew/bin/gh extension install github/gh-stack",
   # This repo's own tools, the pinned formatters its checks use. mise only
   # reads a project config once it is trusted.
-  "mise trust --quiet ~/src/github.com/rickharris/dotfiles/mise.toml",
-  "mise --cd ~/src/github.com/rickharris/dotfiles install",
+  "~/.local/bin/mise trust --quiet ~/src/github.com/rickharris/dotfiles/mise.toml",
+  "~/.local/bin/mise --cd ~/src/github.com/rickharris/dotfiles install",
   # Starting Neovim installs missing plugins at the lockfile's revisions,
   # but leaves an installed one where it is. This moves those too, which is
   # how a pulled lockfile change reaches this machine.

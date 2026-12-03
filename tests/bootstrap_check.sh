@@ -116,18 +116,38 @@ for dir in tests layers; do
   fi
 done
 
-# .zshrc runs zoxide and fzf right after `mise activate`, so activating has
-# to put the brew: packages on PATH at once, ahead of the system's.
+# A shell started with the linked .zshrc finds what the brew: packages
+# install ahead of the system's commands, and mise's tools ahead of both,
+# so a formula left over from Homebrew cannot shadow a pinned tool. One
+# small tool is installed, so mise has a directory to put on PATH.
+if ! isolated mise install shfmt >"$tmp/install.log" 2>&1; then
+  problem "mise install shfmt failed:"
+  tail -n 20 "$tmp/install.log"
+fi
 # shellcheck disable=SC2016 # zsh expands this, not bash
-shell_path=$(isolated zsh -fc 'eval "$(mise activate zsh)"; print -r -- $PATH')
+shell_path=$(isolated ZDOTDIR="$home" TERM=dumb zsh -ic 'print -r -- $PATH' \
+  </dev/null 2>/dev/null | tail -n 1)
 case ":$shell_path:" in
-*:/opt/homebrew/bin:*:/usr/bin:*)
-  ok "mise activate puts /opt/homebrew/bin on PATH ahead of /usr/bin"
+*":$home/.local/share/mise/installs/"*":/opt/homebrew/bin:"*":/usr/bin:"*)
+  ok "a shell finds mise's tools, then /opt/homebrew/bin, then /usr/bin"
   ;;
 *)
-  problem "mise activate does not put /opt/homebrew/bin ahead of /usr/bin: $shell_path"
+  problem "a shell's PATH is not mise's tools, /opt/homebrew/bin, /usr/bin: $shell_path"
   ;;
 esac
+
+# The bootstrap task gets mise's tools on PATH, and otherwise only the PATH
+# of the shell that started mise, which on a new Mac has neither mise nor
+# /opt/homebrew/bin. So it runs everything else by path. Neovim is a tool.
+isolated mise tasks info bootstrap --json 2>"$tmp/task.log" |
+  /usr/bin/jq -r '.run[] | split(" ")[0]' >"$tmp/task-commands" ||
+  problem "could not read the bootstrap task: $(tail -n 1 "$tmp/task.log")"
+while read -r command; do
+  case $command in
+  /* | \~/* | nvim) ok "the bootstrap task runs $command" ;;
+  *) problem "the bootstrap task runs $command, which a new Mac does not have on PATH" ;;
+  esac
+done <"$tmp/task-commands"
 
 # A dry run of the whole bootstrap fails on an entry mise cannot resolve,
 # such as a misspelled package, and prints the hooks and the bootstrap task

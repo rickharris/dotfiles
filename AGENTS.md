@@ -135,9 +135,14 @@ file into a copy. Link its directory whole instead, with a group entry with
 - **`git-credential-gh-user` hands out tokens.** Its header says what it
   refuses; keep every refusal tested in `tests/git_credential_test.sh`. It is
   POSIX `sh`, and runs gh by its absolute path.
-- **Hooks get the PATH of the shell that started mise**, without `[tools]` or
-  `[env]`, so they name what they check by path. A `bootstrap` task in a
-  second config file replaces the first, so a module adds steps as hooks.
+- **Hooks and the `bootstrap` task get the PATH of the shell that started
+  mise**, which on a new Mac has neither mise nor `/opt/homebrew/bin`, so
+  they name those by path. The task also finds mise's `[tools]`; hooks do
+  not. A `bootstrap` task in a second config file replaces the first, so a
+  module adds steps as hooks.
+- **`/opt/homebrew/bin` goes on PATH in `.zshrc`, before `mise activate`**,
+  not in the mise config's `[env]`, which would put it ahead of mise's tools.
+  Do not add a `brew:` package for a command that is also a mise tool.
 - **`.zshrc` stays zsh.** ShellCheck refuses zsh, and `shfmt`'s zsh support
   is incomplete: if it cannot parse a construct, write that construct another
   way.
