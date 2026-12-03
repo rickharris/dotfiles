@@ -152,13 +152,21 @@ path=/usr/bin:/bin
 } | isolated "$helper" erase >/dev/null
 check "a long request is read to the end" 0 "${PIPESTATUS[0]}"
 
-# Through git: gh's helper answers for its active account and says nothing
-# for any other, and then git asks the next helper.
+# Through git: the helper answers for a URL that names a user, gh's active
+# account included, and git stops at its answer.
 check "git gets the token of a user that is not gh's active one" \
   "password=FAKE-TOKEN-B" "$(fill https://test_user_b@github.com/o/r.git)"
 
 check "git gets one password for gh's active user" \
   "password=FAKE-TOKEN-A" "$(fill https://test-user-a@github.com/o/r.git)"
+
+# `gh auth login` and `gh auth setup-git` read the last helper for
+# github.com, and rewrite the gitconfig, which is linked into this repo,
+# when it is not gh's own.
+check "gh's helper is the last one for github.com" \
+  "!/opt/homebrew/bin/gh auth git-credential" \
+  "$(isolated GIT_CONFIG_GLOBAL="$repo/home/dot-gitconfig" GIT_CONFIG_NOSYSTEM=1 \
+    git config --get credential.https://github.com.helper)"
 
 if [ "$failures" -gt 0 ]; then
   echo "git_credential_test: $failures test(s) failed" >&2
