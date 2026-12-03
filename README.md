@@ -9,17 +9,18 @@ becomes mise's config directory.
 
 1. Give the terminal Full Disk Access (System Settings, Privacy & Security),
    and open Safari once. Safari keeps its preferences in a container that
-   only exists once it has run, and writing there needs that access.
+   only exists once it has run, and writing there needs that access. On a
+   personal Mac, also sign in to the App Store.
 
 2. Install the command line developer tools, for git:
    `xcode-select --install`.
 
-3. Install mise: `curl https://mise.run | sh`.
-
-4. Bootstrap. On a personal Mac, add `-E personal --save-env`, which turns
-   on the personal module and remembers it:
+3. Install mise and bootstrap. On a personal Mac, add
+   `-E personal --save-env` to the second command, which turns on the
+   personal module and remembers it:
 
    ```sh
+   curl https://mise.run | sh
    ~/.local/bin/mise bootstrap \
      --from https://github.com/rickharris/dotfiles.git \
      --from-dir ~/src/github.com/rickharris/dotfiles \
@@ -31,16 +32,12 @@ becomes mise's config directory.
    way, to create `/opt/homebrew` and for the apps that install with a
    `.pkg`.
 
-5. Open a new terminal, sign in to 1Password, and run `gh auth login` for
+4. Open a new terminal, sign in to 1Password, and run `gh auth login` for
    each GitHub account, the one you use most last. gh makes the account it
    logged in last the active one, which git uses for every URL that does
    not name an account. `gh auth switch` changes it later.
 
-6. On a personal Mac, sign in to the App Store and run `mise bootstrap`
-   again. The first run skips the App Store apps, because the tool that
-   installs them is not there yet.
-
-7. On a work Mac, set up the private layer (below).
+5. On a work Mac, set up the private layer (below).
 
 ## Keeping up to date
 
@@ -88,87 +85,52 @@ keeps up to date until it is merged. Merging one and running
 
 Each Mac keeps some files to itself in `home/dot-config/mise/`, which git
 ignores: `miserc.local.toml`, which `--save-env` writes to say which modules
-the Mac uses, and `conf.d/`, which holds private layers.
+the Mac uses, and `conf.d/`, which holds links to private layers.
 
 ## Private layers
 
 A private layer is a private repo, often under another GitHub account, with
-config that does not belong here. It keeps its own `mise.toml` at its root,
-which declares:
+config that does not belong here. Its own `mise.toml`, at its root,
+declares what mise sets up from it, starting with these:
 
-- a `[bootstrap.repos]` entry for itself, whose `url` names the account, as
-  in `https://<login>@github.com/<owner>/<repo>.git`, so
-  `mise bootstrap --update` pulls it;
-- a dotfile group rooted at its own `home/`;
-- its packages, and any hooks it needs.
+```toml
+# `mise bootstrap --update` pulls the layer. The URL names the account.
+[bootstrap.repos."~/src/github.com/<owner>/<repo>"]
+url = "https://<login>@github.com/<owner>/<repo>.git"
 
-Its README holds the commands that set it up. Log in to `<login>` with
-`gh auth login` first.
+[dotfile_groups.<name>]
+root = "~/src/github.com/<owner>/<repo>/home"
+dot_prefix = true
+
+# Links the layer into mise's config, so every run loads this file.
+[dotfile_groups.<name>.entries."~/.config/mise/conf.d/<name>"]
+source = "~/src/github.com/<owner>/<repo>"
+mode = "symlink"
+```
+
+Its packages and hooks go in the same file. Once gh has `<login>`, one
+command clones the layer and applies it:
 
 ```sh
-git clone https://<login>@github.com/<owner>/<repo>.git \
-  ~/src/github.com/<owner>/<repo>
-mkdir -p ~/.config/mise/conf.d
-ln -s ~/src/github.com/<owner>/<repo> ~/.config/mise/conf.d/<name>
-mise bootstrap
+mise bootstrap \
+  --from https://<login>@github.com/<owner>/<repo>.git \
+  --from-dir ~/src/github.com/<owner>/<repo>
 ```
 
 mise loads the `mise.toml` of every folder in `~/.config/mise/conf.d/`, so
-from then on every run includes the layer.
+from then on a plain `mise bootstrap` includes the layer.
 
 gh's credential helper only answers for gh's active account. For a URL that
-names another account, `.gitconfig` asks `git-credential-gh-user` next,
+names another account, `.gitconfig` asks `git-credential-gh-user` first,
 which prints that account's token from gh. So the layer is cloned and pulled
 as `<login>` while everything else keeps using the active account. The
-checkout's `origin` has to be the entry's `url` exactly, login included, or
-mise stops with a conflict.
+checkout's `origin` has to be the `--from` URL and the entry's `url`
+exactly, login included, or mise stops with a conflict.
 
 Two dotfile groups cannot provide the same file. A layer changes shared
 config through the include hooks instead: `~/.zshrc.local` is sourced by
 `.zshrc`, and `~/.gitconfig.local` is included by `.gitconfig`. A layer
 ships those as `home/dot-zshrc.local` and `home/dot-gitconfig.local`.
-
-## Moving a Mac that `dot` set up
-
-Homebrew can stay. mise counts what Homebrew installed as installed, so the
-first run installs nothing.
-
-1. Pull this checkout.
-
-2. Remove the links to files that are gone, which mise never saw:
-
-   ```sh
-   rm ~/.local/bin/dot ~/.local/share/zsh/site-functions/_dot \
-     ~/.config/zsh/dotfiles-prompt.zsh
-   ```
-
-3. Remove `~/.config/mise`, which only holds a link to `config.toml`, so
-   mise can link the whole directory:
-
-   ```sh
-   rm ~/.config/mise/config.toml && rmdir ~/.config/mise
-   ```
-
-4. Run the command from step 4 of "A new Mac", with
-   `-E personal --save-env` on a personal Mac. mise uses the existing
-   checkout as it is, but only if its `origin` is that URL exactly, `.git`
-   included, as `dot` cloned it. This first run sets the Dock to the apps
-   in `config.toml`.
-
-5. On a work Mac, the private layer's checkout still has `dot`'s credential
-   helper, and its `origin` does not name the account. With the layer's
-   `mise.toml` in place:
-
-   ```sh
-   git -C ~/src/github.com/<owner>/<repo> config --unset-all credential.helper
-   git -C ~/src/github.com/<owner>/<repo> remote set-url origin \
-     https://<login>@github.com/<owner>/<repo>.git
-   mkdir -p ~/.config/mise/conf.d
-   ln -s ~/src/github.com/<owner>/<repo> ~/.config/mise/conf.d/<name>
-   mise bootstrap
-   ```
-
-6. Delete `~/.config/dot/` and `~/.cache/dot/`, which nothing uses now.
 
 ## Checks
 
