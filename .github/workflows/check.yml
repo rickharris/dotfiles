@@ -21,15 +21,14 @@ jobs:
         run: mise run lint
 
   test:
-    # dot targets macOS and the bash it ships, so the tests run there.
+    # The bootstrap config and the credential helper target macOS: the
+    # checks dry-run mise bootstrap and run the gh that Homebrew's prefix
+    # holds, so the tests run there.
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
 
       - uses: jdx/mise-action@v5
-
-      - name: Install stow
-        run: brew install stow
 
       # The version every machine gets, not whichever one Homebrew has. It is
       # not in this repo's mise.toml, so tell mise which version `nvim` means
@@ -48,7 +47,7 @@ jobs:
   lua:
     # lua-language-server reads Neovim's runtime and the plugins' type
     # annotations. .luarc.json says where they are on a machine set up by
-    # dot, so this job puts them in the same places.
+    # mise bootstrap, so this job puts them in the same places.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -94,8 +93,8 @@ jobs:
   tools:
     # mise vets an npm package only when it installs one, so a version bump
     # in the global mise config can pass the other jobs and still stop
-    # `dot install`. This installs every tool from scratch, on the platform
-    # the machines run.
+    # `mise bootstrap`. This installs every tool from scratch, on the
+    # platform the machines run.
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7

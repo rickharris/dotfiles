@@ -9,15 +9,8 @@ fi
 
 source /opt/homebrew/share/powerlevel10k/powerlevel10k.zsh-theme
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
-# Adds a prompt segment that shows when the dotfiles are behind. The test is
-# there because a pull brings this line in before `dot link` links the file.
-if [[ -r ~/.config/zsh/dotfiles-prompt.zsh ]]; then
-  source ~/.config/zsh/dotfiles-prompt.zsh
-fi
 
 FPATH=/opt/homebrew/share/zsh-completions:$FPATH
-
-FPATH=$HOME/.local/share/zsh/site-functions:$FPATH
 autoload -Uz compinit
 compinit
 

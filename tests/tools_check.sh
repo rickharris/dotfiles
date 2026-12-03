@@ -6,7 +6,7 @@
 # with few downloads, or one whose release carries weaker publisher evidence
 # than an earlier release did. A tool that is already installed is never
 # checked again, so a version bump can pass every other check here and then
-# stop `dot install`. This is the check that fails instead. It also fails
+# stop `mise bootstrap`. This is the check that fails instead. It also fails
 # when a tool installs without a command to run.
 #
 # It downloads about 1.5 GB.

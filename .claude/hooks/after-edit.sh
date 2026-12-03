@@ -1,7 +1,6 @@
 #!/bin/sh
 # PostToolUse hook for Write and Edit: keep an edited file formatted and
-# linted, and run the tests for dot. Exit 2 hands a failure back to the
-# agent that made the edit.
+# linted. Exit 2 hands a failure back to the agent that made the edit.
 #
 # Tools run through `mise exec`, so they are the versions pinned in mise.toml,
 # the same ones CI uses.
@@ -11,11 +10,10 @@
 #   cannot fix is reported.
 # - Lua is also marked for lua-check.sh, which runs lua-language-server once
 #   the agent stops, because that takes too long to do after every edit.
-# - sh and bash are also linted with ShellCheck.
-# - dot and its tests also run the test suite, with the bash macOS ships. The
-#   tests only touch temp directories.
-# - .zshrc and the zsh completion file: syntax and formatting are checked and
-#   reported, never fixed, because shfmt's zsh support is incomplete.
+# - sh and bash are also linted with ShellCheck, and so is the git credential
+#   helper, a sh script without an extension.
+# - .zshrc: syntax and formatting are checked and reported, never fixed,
+#   because shfmt's zsh support is incomplete.
 
 file=$(jq -r '.tool_input.file_path // .tool_response.filePath // empty')
 root=${CLAUDE_PROJECT_DIR:-$PWD}
@@ -50,18 +48,7 @@ lint() {
 }
 
 case "$file" in
-*/home/dot-local/bin/dot | */tests/dot_test.bash)
-  format shfmt -i 2 -w
-  lint
-  # dot has to work on the bash macOS ships, so always test with /bin/bash.
-  if ! output=$(/bin/bash tests/dot_test.bash 2>&1); then
-    echo "dot tests failed after editing $file:" >&2
-    # Passing tests are noise here; keep the failures and their details.
-    echo "$output" | grep -v '^ok ' | tail -n 40 >&2
-    exit 2
-  fi
-  ;;
-*/home/dot-zshrc | */site-functions/_dot)
+*/home/dot-zshrc)
   failed=0
   if ! output=$(zsh -n "$file" 2>&1); then
     failed=1
@@ -96,7 +83,7 @@ case "$file" in
   format stylua
   touch .claude/lua-check-pending
   ;;
-*.sh | *.bash)
+*.sh | *.bash | */home/dot-local/bin/git-credential-gh-user)
   format shfmt -i 2 -w
   lint
   ;;
