@@ -129,6 +129,17 @@ case ":$shell_path:" in
   ;;
 esac
 
+# A dry run of the whole bootstrap fails on an entry mise cannot resolve,
+# such as a misspelled package, and prints the hooks and the bootstrap task
+# instead of running them. It leaves out the tools, because `mise run tools`
+# installs those from scratch.
+if isolated mise bootstrap --dry-run --yes --skip tools >"$tmp/bootstrap.log" 2>&1; then
+  ok "mise bootstrap --dry-run"
+else
+  problem "mise bootstrap --dry-run failed:"
+  tail -n 20 "$tmp/bootstrap.log"
+fi
+
 if [ "$problems" -gt 0 ]; then
   echo "bootstrap_check: $problems problem(s)" >&2
   exit 1
