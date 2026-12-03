@@ -409,7 +409,10 @@ install_mise() {
     MISE_INSTALL_HELP=0 sh -c "$installer"
   fi
 
-  # ~/.local/bin is on the PATH only once .zshrc has run, and then last.
+  # ~/.local/bin is on the PATH only once .zshrc has run, and then last. Being
+  # first matters to the shims too: every `mise install` links them to the
+  # first mise on the PATH, so the one install runs next moves any that still
+  # point at Homebrew's mise.
   PATH=$HOME/.local/bin:$PATH
 
   # A machine set up before the switch has Homebrew's mise as well.
@@ -417,9 +420,6 @@ install_mise() {
     echo -e "\nRemoving Homebrew's mise…"
     brew uninstall mise
   fi
-  # The shims are links to whichever mise was first on the PATH when they
-  # were made, which may be the Homebrew one just removed.
-  mise reshim --force
 }
 
 # Prints a directory's path with every symlink in it resolved.
