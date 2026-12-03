@@ -30,6 +30,10 @@ the same thing, and fetches to find out.
 then runs `dot install`. It does not run `dot prefs`. It only fast-forwards,
 so local edits are left alone, and it refuses when this repo is not on `main`.
 
+mise is not in the Brewfile. `dot install` installs mise's official release
+binary with mise's own installer, and removes a Homebrew one. After that it
+leaves mise alone: update it with `mise self-update`.
+
 `dot install` also moves the Neovim plugins to the revisions in
 `nvim-pack-lock.json`, so a plugin update that was pulled takes effect.
 Neovim on its own only does that for plugins that are not installed yet.

@@ -139,6 +139,7 @@ install() {
     open /Applications/Karabiner-Elements.app
   fi
 
+  install_mise
   mise install
   # This repo has its own mise.toml, with the pinned formatters its checks
   # use. mise only reads a project config once it has been trusted.
@@ -390,6 +391,35 @@ bundle() {
       chmod go-w "$HOMEBREW_PREFIX"/share
     fi
   fi
+}
+
+# Installs mise with its own installer, the method mise recommends, which puts
+# the official release binary in ~/.local/bin, and leaves that one first on the
+# PATH. Homebrew builds mise differently, with Cargo's default features. On
+# macOS that build cannot reach servers that require TLS 1.3, as Sigstore's
+# do, so it fails to verify attestations and npm provenance that the official
+# binary verifies.
+install_mise() {
+  local installer
+  if [[ ! -x $HOME/.local/bin/mise ]]; then
+    echo -e "\nInstalling mise…"
+    # Fetched first, so a failed download stops here rather than running an
+    # empty script.
+    installer=$(curl -fsSL https://mise.run)
+    MISE_INSTALL_HELP=0 sh -c "$installer"
+  fi
+
+  # ~/.local/bin is on the PATH only once .zshrc has run, and then last.
+  PATH=$HOME/.local/bin:$PATH
+
+  # A machine set up before the switch has Homebrew's mise as well.
+  if brew list --formula mise >/dev/null 2>&1; then
+    echo -e "\nRemoving Homebrew's mise…"
+    brew uninstall mise
+  fi
+  # The shims are links to whichever mise was first on the PATH when they
+  # were made, which may be the Homebrew one just removed.
+  mise reshim --force
 }
 
 # Prints a directory's path with every symlink in it resolved.
