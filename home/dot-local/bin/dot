@@ -401,24 +401,26 @@ bundle() {
 # binary verifies.
 install_mise() {
   local installer
-  if [[ ! -x $HOME/.local/bin/mise ]]; then
+
+  # A machine set up before the switch has Homebrew's mise, which would
+  # otherwise pass for an installed mise below.
+  if brew list --formula mise >/dev/null 2>&1; then
+    echo -e "\nRemoving Homebrew's mise…"
+    brew uninstall mise
+  fi
+
+  # Where mise's installer puts mise. It is on the PATH only once .zshrc has
+  # run, and then last. Being first matters to the shims too: every
+  # `mise install` links them to the first mise on the PATH, so the one
+  # install runs next moves any that still point at Homebrew's mise.
+  PATH=$HOME/.local/bin:$PATH
+
+  if ! command -v mise >/dev/null 2>&1; then
     echo -e "\nInstalling mise…"
     # Fetched first, so a failed download stops here rather than running an
     # empty script.
     installer=$(curl -fsSL https://mise.run)
     MISE_INSTALL_HELP=0 sh -c "$installer"
-  fi
-
-  # ~/.local/bin is on the PATH only once .zshrc has run, and then last. Being
-  # first matters to the shims too: every `mise install` links them to the
-  # first mise on the PATH, so the one install runs next moves any that still
-  # point at Homebrew's mise.
-  PATH=$HOME/.local/bin:$PATH
-
-  # A machine set up before the switch has Homebrew's mise as well.
-  if brew list --formula mise >/dev/null 2>&1; then
-    echo -e "\nRemoving Homebrew's mise…"
-    brew uninstall mise
   fi
 }
 
