@@ -1,0 +1,50 @@
+# The personal module: apps and config for personal machines only. mise
+# loads it when the machine's environments include `personal`, which the
+# first `mise bootstrap -E personal --save-env` records in
+# miserc.local.toml.
+
+[tools]
+# The App Store's command line, which the mas: packages below need. It is
+# spelled with its backend because Renovate does not know the short name.
+# Packages are installed before tools, so the pre-packages hook below
+# installs it first.
+"aqua:mas-cli/mas" = "7.0.0"
+
+[bootstrap.packages]
+"brew-cask:discord" = "latest"
+"brew-cask:karabiner-elements" = "latest"
+"mas:1569813296" = "latest" # 1Password for Safari
+"mas:1091189122" = "latest" # Bear
+"mas:375589283" = "latest" # Parcel
+"mas:6745342698" = "latest" # uBlock Origin Lite
+
+[dotfile_groups.personal]
+root = "~/src/github.com/rickharris/dotfiles/layers/personal/folded"
+dot_prefix = true
+
+# Karabiner saves its config by replacing the file, which would turn a link
+# to the file into a copy, so the whole directory is one link.
+[dotfile_groups.personal.entries]
+"~/.config/karabiner" = { source = "~/src/github.com/rickharris/dotfiles/layers/personal/folded/dot-config/karabiner", mode = "symlink" }
+
+# These are hooks, not steps of the bootstrap task, because a `bootstrap`
+# task here would replace the one in config.toml. Hooks get the PATH of the
+# shell that started mise, which on a new machine predates .zshrc, so they
+# check for things by path.
+
+# Installs mas before the packages step, which finds it as a mise tool, so
+# the App Store apps install on the first run. Installing it again changes
+# nothing.
+[bootstrap.hooks.pre-packages]
+run = ["~/.local/bin/mise install aqua:mas-cli/mas"]
+
+[bootstrap.hooks.final]
+run = [
+  # Claude Code's native installer, not the Homebrew cask, which turns off
+  # its own auto-update. pipefail, so a failed download fails the hook
+  # instead of handing bash nothing to run.
+  "set -o pipefail; test -x ~/.local/bin/claude || curl -fsSL https://claude.ai/install.sh | bash",
+  # Open Karabiner-Elements the first time, so it can set itself up and ask
+  # for the permissions it needs. After that it is running.
+  "test ! -d /Applications/Karabiner-Elements.app || pgrep -qi karabiner || open /Applications/Karabiner-Elements.app",
+]

@@ -1,125 +1,136 @@
 # Dotfiles
 
-```sh
-bash <(curl -fsSL https://raw.githubusercontent.com/rickharris/dotfiles/refs/heads/main/home/dot-local/bin/dot)
-```
+mise sets up a Mac from this repo with `mise bootstrap`: it links the
+dotfiles, installs the apps and command-line tools, and sets macOS
+preferences. All of that is declared in `home/dot-config/mise/`, which
+becomes mise's config directory.
 
-## Commands
+## A new Mac
 
-| Command              | What it does                              |
-| -------------------- | ----------------------------------------- |
-| `dot`                | Run `install` and then `prefs`            |
-| `dot install`        | Install dependencies                      |
-| `dot link`           | Link dotfiles to the correct location     |
-| `dot unlink`         | Remove dotfile symlinks                   |
-| `dot doctor`         | Check for drift without changing anything |
-| `dot prefs`          | Set system and app preferences            |
-| `dot update`         | Pull the latest dotfiles and run install  |
-| `dot update --check` | Report how far behind `origin/main` it is |
+1. Give the terminal Full Disk Access (System Settings, Privacy & Security),
+   and open Safari once. Safari keeps its preferences in a container that
+   only exists once it has run, and writing there needs that access. On a
+   personal Mac, also sign in to the App Store.
+
+2. Install the command line developer tools, for git:
+   `xcode-select --install`.
+
+3. Install mise and bootstrap. On a personal Mac, add
+   `-E personal --save-env` to the second command, which turns on the
+   personal module and remembers it:
+
+   ```sh
+   curl https://mise.run | sh
+   ~/.local/bin/mise bootstrap \
+     --from https://github.com/rickharris/dotfiles.git \
+     --from-dir ~/src/github.com/rickharris/dotfiles \
+     --config-dir home/dot-config/mise
+   ```
+
+   mise clones this repo, links `~/.config/mise` to its
+   `home/dot-config/mise`, and applies it. It asks for your password on the
+   way, to create `/opt/homebrew` and for the apps that install with a
+   `.pkg`.
+
+4. Open a new terminal, sign in to 1Password, and run `gh auth login` for
+   each GitHub account, the one you use most last. gh makes the account it
+   logged in last the active one, which git uses for every URL that does
+   not name an account. `gh auth switch` changes it later.
+
+5. On a work Mac, set up the private layer (below).
 
 ## Keeping up to date
 
-The prompt shows `dot ⇣3` when this checkout is three commits behind
-`origin/main`. It reads a count that `dot update --check` records, and runs
-that check in the background when the count is more than an hour old, or when
-the checkout has moved since (a `git pull`, a commit, a switch of branch). The
-new count shows on the prompt after the check finishes. `dot doctor` reports
-the same thing, and fetches to find out.
+`mise bootstrap --update` pulls this checkout and every repo the config
+declares, then applies everything. It only fast-forwards: this checkout's
+local edits are left alone, and so is a checkout on a branch without an
+upstream. A repo the config declares, such as a private layer, is stricter:
+local changes there stop every run, `--update` or not, unless you add
+`--skip-dirty`.
 
-`dot update` pulls this repo and every layer that is a git repo of its own,
-then runs `dot install`. It does not run `dot prefs`. It only fast-forwards,
-so local edits are left alone, and it refuses when this repo is not on `main`.
+Without `--update`, `mise bootstrap` applies the checkout as it is. It
+installs what is missing but upgrades nothing; `mise bootstrap --upgrade`
+upgrades the packages and tools too. `mise self-update` updates mise
+itself. `mise bootstrap --dry-run` shows what a run would change, and
+`mise dot status` shows dotfile drift. A run leaves the link to a file that
+was deleted from the repo; `mise bootstrap --prune-dotfiles` removes it.
 
-mise is not in the Brewfile. `dot install` installs mise's official release
-binary with mise's own installer, and removes a Homebrew one. After that it
-leaves mise alone: update it with `mise self-update`.
+A run puts back what the config sets, even if it was changed by hand since.
+That includes the Dock's apps. mise does not restart the apps whose
+preferences it changes; it says which ones to relaunch.
 
-`dot install` also moves the Neovim plugins to the revisions in
+Every run ends with the `bootstrap` task in `config.toml`, followed only by
+the modules' `final` hooks. The task installs gh-stack and this repo's own
+tools, and moves the Neovim plugins to the revisions in
 `nvim-pack-lock.json`, so a plugin update that was pulled takes effect.
 Neovim on its own only does that for plugins that are not installed yet.
 
 Renovate proposes updates to the tools in the mise configs, to the GitHub
 Actions, and to the Neovim plugins, by changing the commits in
 `nvim-pack-lock.json`. The plugins share one pull request, which Renovate
-keeps up to date until it is merged. Merging one and running `dot update`
-applies it.
+keeps up to date until it is merged. Merging one and running
+`mise bootstrap --update` applies it.
 
-## Layers
+## What lives where
 
-`dot` links and installs from a list of layers. This repo is always the first
-one. Any others are listed in `~/.config/dot/layers`, a file that is not
-tracked anywhere, so each machine decides for itself which layers it uses.
+- `home/` is linked into the home directory file by file, with `dot-foo`
+  linked as `.foo`.
+- `home/dot-config/mise/config.toml` is the global mise config and the setup
+  every Mac gets: tools, packages, preferences and the `bootstrap` task.
+- `home/dot-config/mise/config.personal.toml` is the personal module: apps
+  and config for personal Macs only. mise loads it when the Mac's
+  environments include `personal`.
+- `layers/personal/folded/` holds the personal module's dotfiles. Karabiner
+  saves its config by replacing the file, so its directory is linked whole.
 
-The layers file holds one directory per line. Blank lines and lines starting
-with `#` are ignored, and a leading `~` expands to the home directory. Paths
-must be absolute.
+Each Mac keeps some files to itself in `home/dot-config/mise/`, which git
+ignores: `miserc.local.toml`, which `--save-env` writes to say which modules
+the Mac uses, and `conf.d/`, which holds links to private layers.
 
-Every layer has the same layout, and every part is optional:
+## Private layers
 
-- `home/` is linked into the home directory file by file.
-- `folded/` is linked directory by directory. Use it for apps that save their
-  config by replacing the file, which would otherwise break a file-level
-  link.
-- `Brewfile` is installed by `dot install`.
-- `install` is an executable script that `dot install` runs from the layer's
-  directory, for setup that a Brewfile or a linked file cannot do, such as
-  logging in to another account with `gh auth login`.
+A private layer is a private repo, often under another GitHub account, with
+config that does not belong here. Its own `mise.toml`, at its root,
+declares what mise sets up from it, starting with these:
 
-### Install scripts
+```toml
+# `mise bootstrap --update` pulls the layer. The URL names the account.
+[bootstrap.repos."~/src/github.com/<owner>/<repo>"]
+url = "https://<login>@github.com/<owner>/<repo>.git"
 
-`dot install` runs each layer's `install` in layer order. The scripts run
-after the dotfiles are linked and 1Password and `gh` are set up, and before the
-Brewfiles, so a script can ask for input but cannot use anything a Brewfile
-installs. If one fails, `dot install` stops there.
+[dotfile_groups.<name>]
+root = "~/src/github.com/<owner>/<repo>/home"
+dot_prefix = true
 
-`dot update` ends by running `dot install`, so a script runs again on every
-update. Make it skip what is already done, for example by checking
-`gh auth status` before logging in.
-
-### The personal layer
-
-`layers/personal` in this repo holds apps and config that only belong on
-personal machines. The first time `dot install` runs on a machine it asks
-whether to enable it, and records the answer by writing the layers file. To
-change the answer later, edit that file.
-
-### Private layers
-
-A layer can live in a private repo that belongs to another GitHub account.
-That repo's README holds the one-liner above with two options added:
-
-```sh
-bash <(curl -fsSL \
-  https://raw.githubusercontent.com/rickharris/dotfiles/refs/heads/main/home/dot-local/bin/dot) \
-  --layer https://github.com/<owner>/<repo> --user <login>
+# Links the layer into mise's config, so every run loads this file.
+[dotfile_groups.<name>.entries."~/.config/mise/conf.d/<name>"]
+source = "~/src/github.com/<owner>/<repo>"
+mode = "symlink"
 ```
 
-After the usual GitHub login, `dot install` adds `<login>` to `gh` if it does
-not have it yet, and switches the active account back. It then clones the
-layer to `~/src/github.com/<owner>/<repo>`, adds it to the layers file and
-links it. The layer's `install` script and `Brewfile` run with the others.
+Its packages and hooks go in the same file. Once gh has `<login>`, one
+command clones the layer and applies it:
 
-The checkout gets a credential helper of its own, which asks `gh` for
-`<login>`'s token. So `dot update` pulls it with that account, while
-everything else keeps using the active one. Running the one-liner again on a
-machine that has the layer changes nothing.
+```sh
+mise bootstrap \
+  --from https://<login>@github.com/<owner>/<repo>.git \
+  --from-dir ~/src/github.com/<owner>/<repo>
+```
 
-### Machines set up before layers existed
+mise loads the `mise.toml` of every folder in `~/.config/mise/conf.d/`, so
+from then on a plain `mise bootstrap` includes the layer.
 
-Such a machine has no layers file, so it has never been asked about the
-personal layer, and `dot link` says so. Run `dot install` to be asked, or
-create the layers file by hand.
+gh's credential helper only answers for gh's active account. For a URL that
+names another account, `.gitconfig` asks `git-credential-gh-user` first,
+which prints that account's token from gh. So the layer is cloned and pulled
+as `<login>` while everything else keeps using the active account. The
+checkout's `origin` has to be the `--from` URL and the entry's `url`
+exactly, login included, or mise stops with a conflict.
 
-The Karabiner config used to live in `folded/` at the top of this repo. After
-pulling, delete what is left of that directory (only untracked backups) before
-linking, or the old `~/.config/karabiner` link stays in the way.
-
-### Overriding shared config
-
-Two layers cannot provide the same file. A layer changes shared config through
-the include hooks instead: `~/.zshrc.local` is sourced by `.zshrc`, and
-`~/.gitconfig.local` is included by `.gitconfig`. A layer ships those as
-`home/dot-zshrc.local` and `home/dot-gitconfig.local`.
+Two dotfile groups cannot provide the same file. A layer changes shared
+config through the include hooks instead: `~/.zshrc.local` is sourced by
+`.zshrc`, and `~/.gitconfig.local` is included by `.gitconfig`. A layer
+ships those as `home/dot-zshrc.local` and `home/dot-gitconfig.local`.
 
 ## Checks
 
@@ -133,8 +144,9 @@ mise run tools   # install the global mise tools into a temp directory
 CI runs `check` and `tools`. `tools` checks that a new machine could install
 everything in the global mise config, and downloads about 1.5 GB to do it.
 
-The formatters are pinned in `mise.toml`. `dot install` installs them; on a
-checkout it has not set up, run `mise trust && mise install` once.
+The formatters are pinned in `mise.toml`. The `bootstrap` task installs
+them; on a checkout it has not set up, run `mise trust && mise install`
+once.
 
-The tests run `dot` against temporary directories and never touch the real
-home directory.
+The tests never touch the real home directory. `tests/bootstrap_check.sh`
+links the dotfiles into an empty temp home and dry-runs the whole bootstrap.

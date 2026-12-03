@@ -1,3 +1,11 @@
+# mise's global config, and the setup every machine gets from
+# `mise bootstrap`. This whole directory is mise's config directory: the
+# first bootstrap links ~/.config/mise to it with --config-dir. See the
+# README.
+#
+# config.personal.toml adds the personal machines' part, and files this repo
+# ignores hold what one machine keeps for itself.
+
 [tools]
 deno = "2.9.8"
 lua-language-server = "3.19.2"
@@ -25,3 +33,137 @@ taplo = "0.10.0"
 
 [settings]
 idiomatic_version_file_enable_tools = ["node"]
+
+# Links home/ into the home directory file by file, dot-foo as .foo.
+[dotfile_groups.home]
+root = "~/src/github.com/rickharris/dotfiles/home"
+dot_prefix = true
+# This directory, which is linked as a whole.
+exclude = ["dot-config/mise"]
+
+# mise installs these itself, from Homebrew's bottles and casks, without
+# Homebrew. "latest" installs what is missing and never upgrades:
+# `mise bootstrap --upgrade` does that.
+[bootstrap.packages]
+"brew:ast-grep" = "latest"
+"brew:eza" = "latest"
+"brew:fd" = "latest"
+"brew:fzf" = "latest"
+"brew:gh" = "latest"
+"brew:git" = "latest"
+"brew:git-delta" = "latest"
+"brew:gnu-sed" = "latest"
+"brew:jq" = "latest"
+"brew:killport" = "latest"
+"brew:powerlevel10k" = "latest"
+"brew:ripgrep" = "latest"
+"brew:tree-sitter-cli" = "latest"
+"brew:wget" = "latest"
+"brew:zsh-completions" = "latest"
+"brew:zsh-history-substring-search" = "latest"
+"brew:zsh-syntax-highlighting" = "latest"
+"brew:zsh-vi-mode" = "latest"
+"brew:zoxide" = "latest"
+"brew-cask:1password" = "latest"
+"brew-cask:1password-cli" = "latest"
+"brew-cask:font-maple-mono-nf" = "latest"
+"brew-cask:ghostty" = "latest"
+"brew-cask:zen" = "latest"
+
+# macOS preferences, many from https://mths.be/macos. mise does not restart
+# the apps that read them; it says which ones to relaunch.
+
+[bootstrap.settings.macos.trackpad]
+tap_to_click = true
+
+[bootstrap.settings.macos.keyboard]
+# Fast key repeat.
+press_and_hold = false
+key_repeat = 2
+initial_key_repeat = 15
+
+[bootstrap.settings.macos.dock]
+autohide = true
+show_recents = false
+# Set on every bootstrap, so a change made by hand lasts until the next one.
+apps = [
+  "/System/Applications/Mail.app",
+  "/System/Applications/Calendar.app",
+  "/Applications/Safari.app",
+  "/Applications/Zen.app",
+  "/Applications/Ghostty.app",
+]
+
+[bootstrap.settings.macos.finder]
+preferred_view_style = "column"
+
+[bootstrap.settings.macos.defaults."com.apple.finder"]
+# New Finder windows open the home folder.
+NewWindowTarget = "PfHm"
+
+[bootstrap.settings.macos.defaults.NSGlobalDomain]
+# Tap to click on the login screen too.
+"com.apple.mouse.tapBehavior" = 1
+# Mouse tracking speed. A float, as macOS stores it.
+"com.apple.mouse.scaling" = 2.0
+# DuckDuckGo as the search engine.
+NSProviderIdentifier = "com.duckduckgo"
+
+# Tap to click for this user, which macOS keeps per machine.
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "NSGlobalDomain"
+key = "com.apple.mouse.tapBehavior"
+host = "current"
+value = 1
+
+# Safari keeps its preferences in its sandbox container, which exists only
+# once Safari has been opened, and writing there needs Full Disk Access for
+# the terminal. The README says to do both before the first bootstrap.
+[bootstrap.settings.macos.defaults."com.apple.Safari"]
+IncludeDevelopMenu = true
+# Ask for location once per website: 0 denies everything, 1 asks once a
+# day, 2 asks once.
+SafariGeolocationPermissionPolicy = 2
+# Don't send search queries to Apple.
+UniversalSearchEnabled = false
+SuppressSearchSuggestions = true
+# Tab highlights each item on a web page.
+WebKitTabToLinksPreferenceKey = true
+"com.apple.Safari.ContentPageGroupIdentifier.WebKit2TabsToLinks" = true
+# No AutoFill.
+AutoFillPasswords = false
+AutoFillCreditCardData = false
+AutoFillMiscellaneousForms = false
+# The status bar.
+ShowStatusBar = true
+ShowOverlayStatusBar = true
+ShowStatusBarInFullScreen = true
+# The Web Inspector.
+WebKitDeveloperExtrasEnabledPreferenceKey = true
+"com.apple.Safari.ContentPageGroupIdentifier.WebKit2DeveloperExtrasEnabled" = true
+SearchProviderIdentifier = "com.duckduckgo"
+# No overlay of the video controls on a playing video:
+# https://underpassapp.com/news/2025/11/3.html
+InternalDebugHostedBlurMaterialInMediaControlsEnabled = false
+
+# Runs at the end of every `mise bootstrap`, after the packages and tools
+# are installed and before the final hooks. Each command skips what is
+# already done.
+[tasks.bootstrap]
+description = "Set up what the declarative parts of mise bootstrap cannot"
+run = [
+  # GitHub's CLI for stacked pull requests, a gh extension. Installing works
+  # before any gh login, and says so when it is already installed.
+  #
+  # The task finds mise's tools, but nothing else that is not on the PATH
+  # of the shell that started mise, so gh and mise are named by path.
+  "/opt/homebrew/bin/gh extension install github/gh-stack",
+  # This repo's own tools, the pinned formatters its checks use. mise only
+  # reads a project config once it is trusted.
+  "~/.local/bin/mise trust --quiet ~/src/github.com/rickharris/dotfiles/mise.toml",
+  "~/.local/bin/mise --cd ~/src/github.com/rickharris/dotfiles install",
+  # Starting Neovim installs missing plugins at the lockfile's revisions,
+  # but leaves an installed one where it is. This moves those too, which is
+  # how a pulled lockfile change reaches this machine.
+  '''nvim --headless "+lua vim.pack.update(nil, { target = 'lockfile', force = true })" +q''',
+]
