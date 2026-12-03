@@ -1,3 +1,11 @@
+# mise's global config, and the setup every machine gets from
+# `mise bootstrap`. This whole directory is mise's config directory: the
+# first bootstrap links ~/.config/mise to it with --config-dir. See the
+# README.
+#
+# config.personal.toml adds the personal machines' part, and files this repo
+# ignores hold what one machine keeps for itself.
+
 [tools]
 deno = "2.9.8"
 lua-language-server = "3.19.2"
@@ -25,3 +33,15 @@ taplo = "0.10.0"
 
 [settings]
 idiomatic_version_file_enable_tools = ["node"]
+
+# mise's brew: packages install where Homebrew would, but mise does not put
+# that on PATH. `mise activate` in .zshrc does it with this.
+[env]
+_.path = ["/opt/homebrew/bin", "/opt/homebrew/sbin"]
+
+# Links home/ into the home directory file by file, dot-foo as .foo.
+[dotfile_groups.home]
+root = "~/src/github.com/rickharris/dotfiles/home"
+dot_prefix = true
+# This directory, which is linked as a whole.
+exclude = ["dot-config/mise"]

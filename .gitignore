@@ -4,6 +4,11 @@
 **/karabiner/automatic_backups
 home/dot-claude/zsh/.zcompdump
 
+# mise's config directory links here, so what one machine keeps for itself
+# lands here too: the modules it uses, and fragments linked in from elsewhere.
+home/dot-config/mise/*.local.toml
+home/dot-config/mise/conf.d/
+
 # Claude Code: track the project settings and hooks, ignore everything local.
 .claude/*
 !.claude/settings.json

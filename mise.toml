@@ -47,6 +47,7 @@ run = [
   "nvim -l home/dot-config/nvim-shared/tests/query_spec.lua </dev/null",
   "tests/renovate_plugins_test.sh",
   "tests/git_credential_test.sh",
+  "tests/bootstrap_check.sh",
 ]
 
 [tasks.lua]

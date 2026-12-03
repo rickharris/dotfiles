@@ -1,0 +1,13 @@
+# The personal module: apps and config for personal machines only. mise
+# loads it when the machine's environments include `personal`, which the
+# first `mise bootstrap -E personal --save-env` records in
+# miserc.local.toml.
+
+[dotfile_groups.personal]
+root = "~/src/github.com/rickharris/dotfiles/layers/personal/folded"
+dot_prefix = true
+
+# Karabiner saves its config by replacing the file, which would turn a link
+# to the file into a copy, so the whole directory is one link.
+[dotfile_groups.personal.entries]
+"~/.config/karabiner" = { source = "~/src/github.com/rickharris/dotfiles/layers/personal/folded/dot-config/karabiner", mode = "symlink" }
