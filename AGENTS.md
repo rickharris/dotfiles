@@ -1,35 +1,34 @@
 # Guidance for coding agents
 
-Personal dotfiles for macOS on Apple silicon. `home/dot-local/bin/dot` (bash)
-bootstraps a machine and links everything with GNU Stow. The README covers the
-commands and how layers work; this file covers what is easy to get wrong.
+Personal dotfiles for macOS on Apple silicon. `mise bootstrap` sets up a
+machine from `home/dot-config/mise/`, which is mise's config directory: it
+links the dotfiles, installs the packages and sets macOS preferences. The
+README covers setting up and updating a machine; this file covers what is
+easy to get wrong.
 
 ## This checkout is live
 
 `~/.zshrc`, `~/.config/nvim`, `~/.claude/settings.json` and the rest are
-symlinks into this working tree, and `~/.local/bin/dot` is the script in it. An
-edit here takes effect on the machine immediately, and a broken `dot` or
-`.zshrc` is broken for real.
+symlinks into this working tree, and `~/.config/mise` is a link to
+`home/dot-config/mise`, so every mise command on the machine reads its
+config from here. An edit takes effect immediately, and a broken
+`config.toml` or `.zshrc` is broken for real.
 
-- **Do not run `dot`, `dot install`, `dot link`, `dot unlink`, `dot prefs` or
-  `dot update` to test a change.** They act on the real home directory. Run
-  the tests instead, or point all three overrides and the cache directory at
-  a temp directory:
+- **Do not run `mise bootstrap` or `mise dot apply` to test a change.** They
+  act on the real machine. A temp `HOME` is not enough: `defaults` writes
+  this Mac's real preferences whatever `HOME` says, and `brew:` packages
+  install into the real `/opt/homebrew`. Run `tests/bootstrap_check.sh`
+  instead, which links the dotfiles into an empty temp home and dry-runs the
+  rest.
 
-  ```sh
-  t=$(mktemp -d) && mkdir -p "$t/base/home" "$t/target"
-  DOTFILES=$t/base DOT_TARGET=$t/target DOT_LAYERS_FILE=$t/layers \
-    XDG_CACHE_HOME=$t/cache /bin/bash home/dot-local/bin/dot link
-  ```
+- These change nothing: `mise bootstrap --dry-run`, `mise dot status`,
+  `mise bootstrap packages status` and `mise bootstrap macos defaults
+  status`. To compare a change with the machine, point `MISE_CONFIG_DIR` at
+  a temp copy of the two configs, and `MISE_STATE_DIR`, `MISE_CACHE_DIR` and
+  `MISE_DATA_DIR` at temp directories.
 
-- `dot doctor` is always safe. It changes nothing in the home directory, but
-  it does fetch from `origin`.
-
-- `dot update --check` fetches from `origin` and writes one cache file, so it
-  is safe too.
-
-- Run the others against the real home only when the task is to apply a
-  change to this machine, and say that you did.
+- Run the others only when the task is to apply a change to this machine,
+  and say that you did.
 
 ## Checks
 
@@ -60,7 +59,9 @@ Files that apps rewrite themselves are listed under `ignorePatterns` in
 `.oxfmtrc.json`. Add a file there instead of fighting the app over its
 formatting.
 
-The tests run `dot` against temp fixtures, and refuse to start without `stow`.
+The tests only write to temp directories. `tests/bootstrap_check.sh` needs
+the network for its dry run, and `tests/git_credential_test.sh` runs the real
+gh at `/opt/homebrew/bin/gh` against a fake config with fake tokens.
 
 `mise run lua` runs `tests/lua_check.sh`, which reports the diagnostics
 `lua-language-server` finds in the Neovim config: the ones the editor shows. It
@@ -85,30 +86,37 @@ use; it changes the tag there and in the lockfile together. Write a new one
 the same way, `src` then `version` with a plain tag.
 `tests/renovate_plugins_test.sh`, part of `mise run test`, fails if the
 expressions stop matching every plugin.
+Renovate's mise manager reads both `config.toml` and `config.personal.toml`.
+It skips a tool whose short name it does not know, so write such a tool
+with its backend, as `"aqua:mas-cli/mas"` is.
 To check a change to `renovate.json`, run Renovate against this checkout
 without changing anything:
 `LOG_LEVEL=debug npx renovate --platform=local`.
 
-`install` and `prefs` have no tests, because they install software and change
-system settings. Nor does the last step of `update`, which hands over to
-`install`; the tests run the pull through the hidden `dot __pull`. After
-changing any of them, re-read the step order and say plainly that it was not
-exercised.
+Packages, preferences, hooks and the `bootstrap` task are only dry-run,
+because applying them installs software and changes system settings. After
+changing one, read what a dry run in a temp home prints for it, and say
+plainly that it was not applied.
 
 ## Layout
 
-| Path                               | What it is                                                                                                                                                                                              |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `home/`                            | Linked into `~` file by file. `dot-foo` becomes `.foo`.                                                                                                                                                 |
-| `layers/personal/`                 | A layer for personal machines only: its own `Brewfile`, plus a `folded/` package linked directory by directory (Karabiner).                                                                             |
-| `Brewfile`                         | Installed on every machine. Personal-only apps go in `layers/personal/Brewfile`.                                                                                                                        |
-| `home/dot-config/nvim/`            | The Neovim config (`vim.pack`). `nvim-shared/` holds Lua shared with it.                                                                                                                                |
-| `home/dot-config/mise/config.toml` | The **global** mise config: default versions of node, Neovim and every language server, formatter and linter Neovim uses. Neovim runs them through mise shims, so a project `mise.toml` overrides them. |
-| `home/dot-claude/settings.json`    | The user's **global** Claude Code settings, live.                                                                                                                                                       |
-| `.claude/settings.json`            | Settings for agents working **in this repo**. Not linked anywhere.                                                                                                                                      |
+| Path                                        | What it is                                                                                                                                                                                                                                                                                         |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `home/`                                     | Linked into `~` file by file by the `home` dotfile group. `dot-foo` becomes `.foo`.                                                                                                                                                                                                                |
+| `home/dot-config/mise/`                     | mise's **global** config directory, linked whole as `~/.config/mise`. `config.toml` holds the tools (Neovim runs its language servers, formatters and linters through mise shims, so a project `mise.toml` overrides them), and the packages, preferences and `bootstrap` task every machine gets. |
+| `home/dot-config/mise/config.personal.toml` | The personal module, for personal machines only. mise loads it when the machine's environments include `personal`.                                                                                                                                                                                 |
+| `layers/personal/folded/`                   | The personal module's dotfiles. Karabiner's directory is linked whole.                                                                                                                                                                                                                             |
+| `home/dot-config/nvim/`                     | The Neovim config (`vim.pack`). `nvim-shared/` holds Lua shared with it.                                                                                                                                                                                                                           |
+| `home/dot-claude/settings.json`             | The user's **global** Claude Code settings, live.                                                                                                                                                                                                                                                  |
+| `.claude/settings.json`                     | Settings for agents working **in this repo**. Not linked anywhere.                                                                                                                                                                                                                                 |
 
-Use a `folded/` package for an app that saves config by replacing the file,
-which would otherwise turn a file-level link into a regular file.
+A machine keeps its own files in the config directory, which git ignores:
+`miserc.local.toml`, which says which modules it uses, and `conf.d/`, which
+links in private layers.
+
+An app that saves its config by replacing the file would turn a link to the
+file into a copy. Link its directory whole instead, with a group entry with
+`mode = "symlink"`, as Karabiner's is.
 
 ## Rules
 
@@ -116,26 +124,28 @@ which would otherwise turn a file-level link into a regular file.
   paths, repo URLs or names of internal tools. Work config lives in a separate
   layer that this repo never mentions.
 - **Do not start a name under `home/` or `folded/` with `dot-`** unless it
-  should become a dotfile. Stow renames every file and directory that starts
-  with `dot-`, at any depth, so `dot-prompt.zsh` is linked as `.prompt.zsh`.
+  should become a dotfile. `dot_prefix` renames every file and directory that
+  starts with `dot-`, at any depth, so `dot-prompt.zsh` is linked as
+  `.prompt.zsh`.
 - **Stage files by name.** Never `git add -A` or `git add home`. Apps write to
   their config through the symlinks, so the tree often holds edits the user has
   not decided to commit; `home/dot-claude/settings.json` is the usual one.
 - **Look up current versions** of GitHub Actions and tools before pinning
   them. Do not write a version from memory.
-- **`dot` must run on bash 3.2**, the bash macOS ships, because it bootstraps
-  a machine before anything newer is installed. No associative arrays, no
-  `mapfile`, no `${var,,}`. ShellCheck does not catch this; running the tests
-  with `/bin/bash` does, which `mise run test` and the hook both do.
-- **`.zshrc` and the completion file stay zsh.** ShellCheck refuses zsh, and
-  `shfmt`'s zsh support is incomplete: if it cannot parse a construct, write
-  that construct another way.
+- **`git-credential-gh-user` hands out tokens.** Its header says what it
+  refuses; keep every refusal tested in `tests/git_credential_test.sh`. It is
+  POSIX `sh`, and runs gh by its absolute path.
+- **Hooks get the PATH of the shell that started mise**, without `[tools]` or
+  `[env]`, so they name what they check by path. A `bootstrap` task in a
+  second config file replaces the first, so a module adds steps as hooks.
+- **`.zshrc` stays zsh.** ShellCheck refuses zsh, and `shfmt`'s zsh support
+  is incomplete: if it cannot parse a construct, write that construct another
+  way.
 - Under `set -e`, end a function with `if`, not `[[ ... ]] && cmd`, so a false
   test is not its exit status.
-- Error messages from `dot` start with `dot:` and a space, and go to stderr.
 
 ## Git
 
 - Commit subjects are `area: lowercase summary`, for example
-  `dot: prune dangling links` or `nvim: update plugins`.
+  `mise: install ripgrep` or `nvim: update plugins`.
 - Dependent pull requests are stacked with `gh stack`.
