@@ -35,6 +35,8 @@
 [credential "https://github.com"]
   helper = 
   helper = !/opt/homebrew/bin/gh auth git-credential
+  # For a URL that names an account other than gh's active one.
+  helper = "!$HOME/.local/bin/git-credential-gh-user"
 [credential "https://gist.github.com"]
   helper = 
   helper = !/opt/homebrew/bin/gh auth git-credential
