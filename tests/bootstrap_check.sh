@@ -160,6 +160,17 @@ else
   tail -n 20 "$tmp/bootstrap.log"
 fi
 
+# The App Store apps install on the first run only if mas is installed
+# before the packages step, which looks for it as a mise tool.
+if awk '/pre-packages hooks/ { hooks = 1; next }
+  /system packages/ { exit }
+  hooks && /mise install aqua:mas-cli\/mas/ { found = 1 }
+  END { exit !found }' "$tmp/bootstrap.log"; then
+  ok "mas is installed before the packages step"
+else
+  problem "no pre-packages hook installs mas before the packages step"
+fi
+
 if [ "$problems" -gt 0 ]; then
   echo "bootstrap_check: $problems problem(s)" >&2
   exit 1

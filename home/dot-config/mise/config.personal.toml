@@ -6,9 +6,8 @@
 [tools]
 # The App Store's command line, which the mas: packages below need. It is
 # spelled with its backend because Renovate does not know the short name.
-# Packages are installed before tools, so on a new machine the first
-# bootstrap skips the App Store apps: sign in to the App Store and run it
-# again.
+# Packages are installed before tools, so the pre-packages hook below
+# installs it first.
 "aqua:mas-cli/mas" = "7.0.0"
 
 [bootstrap.packages]
@@ -32,6 +31,13 @@ dot_prefix = true
 # task here would replace the one in config.toml. Hooks get the PATH of the
 # shell that started mise, which on a new machine predates .zshrc, so they
 # check for things by path.
+
+# Installs mas before the packages step, which finds it as a mise tool, so
+# the App Store apps install on the first run. Installing it again changes
+# nothing.
+[bootstrap.hooks.pre-packages]
+run = ["~/.local/bin/mise install aqua:mas-cli/mas"]
+
 [bootstrap.hooks.final]
 run = [
   # Claude Code's native installer, not the Homebrew cask, which turns off
