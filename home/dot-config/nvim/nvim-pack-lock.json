@@ -1,7 +1,7 @@
 {
   "plugins": {
     "SchemaStore.nvim": {
-      "rev": "2f2e148685edd0ad9045b652ae0ce6a94bc94a4a",
+      "rev": "49f52cae39778aac063ed42de79e0bf19666efef",
       "src": "https://github.com/b0o/SchemaStore.nvim"
     },
     "backend-ghostty": {
@@ -18,7 +18,7 @@
       "src": "https://github.com/akinsho/bufferline.nvim"
     },
     "codediff.nvim": {
-      "rev": "eee54e78e6f152a6eb03b090e95f7576c96a5ad9",
+      "rev": "5e9cbc13c5b542813a43217cb2d8d4cd30854899",
       "src": "https://github.com/esmuellert/codediff.nvim"
     },
     "conform.nvim": {
@@ -34,7 +34,7 @@
       "src": "https://github.com/femiagbabiaka/fff-snacks.nvim"
     },
     "fff.nvim": {
-      "rev": "eb584015bb6bb77a3f93e84520a8e47379ab8435",
+      "rev": "00999514be020a3b5236131849c85206681cbf72",
       "src": "https://github.com/dmtrKovalenko/fff.nvim"
     },
     "friendly-snippets": {
@@ -46,7 +46,7 @@
       "src": "https://github.com/ldelossa/gh.nvim"
     },
     "gitsigns.nvim": {
-      "rev": "68ba77c0a12f4b9527fa74fb6be9a34358a88bf3",
+      "rev": "3a807e2df9b8cf65997d49d41842d6229b484eed",
       "src": "https://github.com/lewis6991/gitsigns.nvim"
     },
     "grug-far.nvim": {
@@ -74,7 +74,7 @@
       "src": "https://github.com/nvim-mini/mini.icons"
     },
     "neogit": {
-      "rev": "3e5ed653d095f2c822cf44a6c471229cfa865c91",
+      "rev": "08e2f8f47de81ec9936633008ae6bbd9327a5fc5",
       "src": "https://github.com/NeogitOrg/neogit"
     },
     "neotest": {
