@@ -45,6 +45,10 @@ export COREPACK_ENABLE_AUTO_PIN=0
 eval "$(mise activate zsh)"
 eval "$(zoxide init --cmd=j zsh)"
 source <(fzf --zsh)
+# Lets `wt switch` change directory. Needs mise activated first.
+if command -v wt >/dev/null; then
+  eval "$(wt config shell init zsh)"
+fi
 
 if [ -f ~/.zshrc.local ]; then
   . ~/.zshrc.local
