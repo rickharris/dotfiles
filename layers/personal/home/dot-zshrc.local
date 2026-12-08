@@ -1,0 +1,4 @@
+# vim:ft=zsh
+# Sourced by ~/.zshrc on personal machines.
+
+alias ai='claude'
