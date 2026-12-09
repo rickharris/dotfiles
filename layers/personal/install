@@ -10,3 +10,19 @@ if ! command -v claude >/dev/null 2>&1; then
   echo -e "\nInstalling Claude Code…"
   curl -fsSL https://claude.ai/install.sh | bash
 fi
+
+# ~/.ssh/config sends ssh to 1Password's agent, which only the app can turn
+# on. Its socket exists once it is on.
+agent_sock="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+while [ ! -S "$agent_sock" ]; do
+  echo -e "\n1Password's SSH agent needs to be set up before continuing."
+  open /Applications/1Password.app || true
+  cat <<-EOF
+
+	In 1Password, go to "Developer -> SSH Agent" and click "Set up the SSH Agent".
+	If it offers to change ~/.ssh/config, decline: dot links that file.
+
+	Press Enter once you've done that to continue...
+	EOF
+  read -r
+done
