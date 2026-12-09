@@ -16,6 +16,11 @@ theme = light:dawnfox,dark:TokyoNight Moon
 # Send Option as Alt so Neovim can map <M-...> bindings.
 macos-option-as-alt = true
 
+# On the first ssh to a host, install Ghostty's terminfo there so programs
+# like nano know xterm-ghostty. Where that fails, use TERM=xterm-256color.
+# Features not listed keep their defaults.
+shell-integration-features = ssh-terminfo,ssh-env
+
 # Split navigation and resize shared with Neovim (smart-splits.nvim +
 # backend-ghostty). `performable` only consumes the key when a split exists in
 # that direction, so ctrl+l still clears the screen in a lone pane.
