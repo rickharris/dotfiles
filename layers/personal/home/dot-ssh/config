@@ -1,0 +1,8 @@
+# Hosts for this machine only, kept out of this repo. ssh uses the first value
+# it finds for each option, so these come before the defaults below.
+Include ~/.ssh/config.local
+
+# Keys live in 1Password, which serves them through its SSH agent. The agent
+# has to be turned on in the app: Developer > SSH Agent > Set up the SSH Agent.
+Host *
+  IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
