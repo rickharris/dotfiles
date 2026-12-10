@@ -838,6 +838,30 @@ require("pr_reviews").setup({})
 
 -- ## Test / tasks
 
+-- Neotest finds tests by parsing files in a child Neovim started with
+-- `-u NONE`, which never learns that typescriptreact and javascriptreact
+-- are parsed as tsx and javascript, so it finds no tests in .tsx or .jsx
+-- files. Register both mappings in the child before neotest's first call
+-- into it. A child that neotest restarts after a crash goes without them
+-- until Neovim restarts. Remove this once neotest resolves the language in
+-- the parent instead.
+do
+  local subprocess = require("neotest.lib.subprocess")
+  local call = subprocess.call
+  local registered = false
+  subprocess.call = function(func, args)
+    if not registered then
+      registered = true
+      call("vim.treesitter.language.register", { "tsx", "typescriptreact" })
+      call(
+        "vim.treesitter.language.register",
+        { "javascript", "javascriptreact" }
+      )
+    end
+    return call(func, args)
+  end
+end
+
 ---@diagnostic disable-next-line: missing-fields
 require("neotest").setup({
   adapters = {
