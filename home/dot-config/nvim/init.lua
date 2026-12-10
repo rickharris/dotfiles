@@ -103,6 +103,7 @@ vim.pack.add({
   "https://github.com/ldelossa/litee.nvim",
   "https://github.com/lewis6991/gitsigns.nvim",
   "https://github.com/MagicDuck/grug-far.nvim",
+  "https://github.com/marilari88/neotest-vitest",
   "https://github.com/MeanderingProgrammer/render-markdown.nvim",
   "https://github.com/MunifTanjim/nui.nvim",
   "https://github.com/NeogitOrg/neogit",
@@ -839,7 +840,10 @@ require("pr_reviews").setup({})
 
 ---@diagnostic disable-next-line: missing-fields
 require("neotest").setup({
-  adapters = { require("neotest-jest")({}) },
+  adapters = {
+    require("neotest-jest")({}),
+    require("neotest-vitest")({}),
+  },
   consumers = {
     overseer = function()
       return require("neotest.consumers.overseer")
