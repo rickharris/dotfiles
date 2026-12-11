@@ -16,7 +16,7 @@ worktrunk = "0.83.0"
 "npm:@stylelint/language-server" = { version = "1.2.0", allow_low_downloads = true }
 "npm:@vtsls/language-server" = "0.3.0"
 "npm:bash-language-server" = "5.8.1"
-"npm:corepack" = "0.36.0"
+"npm:corepack" = "0.37.0"
 "npm:cssmodules-language-server" = { version = "1.5.2", allow_low_downloads = true }
 "npm:graphql-language-service-cli" = "5.0.0"
 "npm:oxfmt" = "0.81.0"
