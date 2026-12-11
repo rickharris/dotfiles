@@ -32,6 +32,12 @@
 [include]
   path = ~/.gitconfig.local
 
+# Fetch and push GitHub's SSH URLs over https, so gh's token below answers for
+# them too and nothing on GitHub needs an SSH key.
+[url "https://github.com/"]
+  insteadOf = git@github.com:
+  insteadOf = ssh://git@github.com/
+
 [credential "https://github.com"]
   helper = 
   helper = !/opt/homebrew/bin/gh auth git-credential
