@@ -1,5 +1,4 @@
 [tools]
-deno = "2.9.8"
 lua-language-server = "3.19.2"
 marksman = "2026-02-08"
 neovim = "0.12.7"

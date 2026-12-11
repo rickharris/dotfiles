@@ -222,11 +222,6 @@ vim.lsp.config("jsonls", {
   },
 })
 
-vim.lsp.config("denols", {
-  workspace_required = true,
-  root_markers = { "deno.json", "deno.jsonc" },
-})
-
 vim.lsp.config("vtsls", {
   on_attach = function(client)
     client.server_capabilities.documentFormattingProvider = false
@@ -383,7 +378,6 @@ vim.lsp.enable({
   "copilot",
   "cssls",
   "cssmodules_ls",
-  "denols",
   "eslint",
   "graphql",
   "html",
