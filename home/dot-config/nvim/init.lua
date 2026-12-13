@@ -139,15 +139,12 @@ vim.pack.add({
 -- dropped from the list above stays locked until it is deleted. Prune anything
 -- not added above; this must stay after the only vim.pack.add() call.
 do
-  local stale = vim
-    .iter(vim.pack.get(nil, { info = false }))
-    :filter(function(p)
-      return not p.active
-    end)
-    :map(function(p)
-      return p.spec.name
-    end)
-    :totable()
+  local stale = {} ---@type string[]
+  for _, p in ipairs(vim.pack.get(nil, { info = false })) do
+    if not p.active then
+      stale[#stale + 1] = p.spec.name
+    end
+  end
   if #stale > 0 then
     vim.pack.del(stale)
   end
@@ -210,15 +207,14 @@ vim.lsp.config("lua_ls", {
 })
 
 vim.lsp.config("jsonls", {
-  before_init = function(_, new_config)
-    new_config.settings.json.schemas = new_config.settings.json.schemas or {}
-    vim.list_extend(
-      new_config.settings.json.schemas,
-      require("schemastore").json.schemas()
-    )
-  end,
+  ---@module 'lspconfig'
+  ---@type lspconfig.settings.jsonls
   settings = {
-    json = { format = { enable = true }, validate = { enable = true } },
+    json = {
+      format = { enable = true },
+      schemas = require("schemastore").json.schemas(),
+      validate = { enable = true },
+    },
   },
 })
 
