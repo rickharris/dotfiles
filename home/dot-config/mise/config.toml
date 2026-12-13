@@ -1,7 +1,7 @@
 [tools]
 lua-language-server = "3.19.2"
 marksman = "2026-02-08"
-neovim = "0.12.7"
+neovim = "0.13.0"
 node = "26.15.0"
 rumdl = "0.3.11"
 shellcheck = "0.12.0"
