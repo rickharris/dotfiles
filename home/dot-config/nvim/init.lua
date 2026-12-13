@@ -46,7 +46,13 @@ vim.filetype.add({
   },
 })
 
-vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>")
+-- Clear search highlighting and multicursors: Neovim's <C-L> does both, but
+-- <C-l> moves between windows here.
+local multicursor_ns = vim.api.nvim_create_namespace("nvim.multicursor")
+vim.keymap.set("n", "<Esc>", function()
+  vim.cmd.nohlsearch()
+  vim.api.nvim_buf_clear_namespace(0, multicursor_ns, 0, -1)
+end)
 vim.keymap.set({ "n", "v" }, "<leader>y", '"+y')
 vim.keymap.set({ "n", "v" }, "<leader>p", '"+p')
 vim.keymap.set({ "n", "v" }, "<leader>P", '"+P')
