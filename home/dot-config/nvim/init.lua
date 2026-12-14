@@ -475,12 +475,33 @@ require("nightfox").setup({
 require("tokyonight").setup({ style = "moon" })
 -- The colorscheme follows 'background', which Neovim sets from the terminal's
 -- background color, at startup and whenever the terminal reports a theme
--- change. So Neovim is light or dark when the terminal is. Nothing else should
--- load a colorscheme on a theme change: setting 'background' reloads the
--- current colorscheme, and dawnfox, being light only, fights a switch to dark
--- and leaves Neovim on its default colors with g:colors_name unset.
-local function follow_background()
-  local name = vim.o.background == "light" and "dawnfox" or "tokyonight-moon"
+-- change. So Neovim is light or dark when the terminal is.
+--
+-- A colorscheme sets 'background' too, while it loads, to say whether it is
+-- light or dark: that is not a theme change, and must not load another, or
+-- the two fight (dawnfox did: loading another runs `hi clear`, which unsets
+-- g:colors_name, so the next colorscheme skipped its own `hi clear` and kept
+-- nightfox's groups). Setting 'background' also reloads the current
+-- colorscheme, so loads nest, and are counted.
+local loading = 0
+vim.api.nvim_create_autocmd("ColorSchemePre", {
+  callback = function()
+    loading = loading + 1
+    -- Should a colorscheme fail before ColorScheme, start over next time.
+    vim.schedule(function()
+      loading = 0
+    end)
+  end,
+})
+vim.api.nvim_create_autocmd("ColorScheme", {
+  callback = function()
+    loading = math.max(loading - 1, 0)
+  end,
+})
+
+---@param background string 'background' as the terminal or the user set it
+local function follow_background(background)
+  local name = background == "light" and "dawnlight" or "tokyonight-moon"
   if vim.g.colors_name == name then
     return
   end
@@ -494,9 +515,16 @@ vim.api.nvim_create_autocmd("OptionSet", {
   pattern = "background",
   -- Nested, so that loading the colorscheme fires ColorScheme for plugins.
   nested = true,
-  callback = follow_background,
+  callback = function()
+    -- A report of the same background keeps a colorscheme picked by hand.
+    if loading == 0 and vim.v.option_old ~= vim.v.option_new then
+      -- 'background' itself may since have been set back by the colorscheme
+      -- that Neovim reloaded.
+      follow_background(vim.v.option_new)
+    end
+  end,
 })
-follow_background()
+follow_background(vim.o.background)
 
 -- ## Core UI
 
