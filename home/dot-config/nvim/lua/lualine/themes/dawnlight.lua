@@ -1,1 +1,3 @@
-return require("palette_scheme").lualine(require("palettes.dawnlight"))
+return require("palette_scheme").lualine(
+  require("palettes.dawnlight").dawnlight
+)

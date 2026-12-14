@@ -1,5 +1,2 @@
-require("palette_scheme").colorscheme(
-  "dawnlight",
-  require("palettes.dawnlight"),
-  "light"
-)
+local palettes = require("palettes.dawnlight")
+require("palette_scheme").colorscheme("dawnlight", palettes.dawnlight, "light")
