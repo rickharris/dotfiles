@@ -5,7 +5,7 @@
 # and CI, the agent hook and `mise run` all use the same ones.
 
 [tools]
-lua-language-server = "3.19.2"
+lua-language-server = "3.19.4"
 "npm:oxfmt" = "0.82.0"
 rumdl = "0.4.1"
 shellcheck = "0.12.0"
