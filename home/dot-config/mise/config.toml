@@ -20,7 +20,7 @@ worktrunk = "0.84.0"
 "npm:graphql-language-service-cli" = "5.0.0"
 "npm:oxfmt" = "0.82.0"
 "npm:oxlint" = "1.97.0"
-"npm:prettier" = "3.10.2"
+"npm:prettier" = "3.10.3"
 "npm:vscode-langservers-extracted" = "4.10.0"
 
 [settings]
