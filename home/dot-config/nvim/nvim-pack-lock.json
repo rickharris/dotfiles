@@ -1,11 +1,11 @@
 {
   "plugins": {
     "SchemaStore.nvim": {
-      "rev": "a02148073a242717b74c814b3f309ac96178d1ca",
+      "rev": "1d0f91de33e3c508cd872129332704a4201d262c",
       "src": "https://github.com/b0o/SchemaStore.nvim"
     },
     "backend-ghostty": {
-      "rev": "08c245494b88ea876ba42fe65fa0a55c93fde83f",
+      "rev": "9e31854cac7f1a9fc651d8004b39f4cc311e6277",
       "src": "https://github.com/smart-splits-nvim/backend-ghostty"
     },
     "blink.cmp": {
@@ -22,7 +22,7 @@
       "src": "https://github.com/esmuellert/codediff.nvim"
     },
     "conform.nvim": {
-      "rev": "a4938f667f36de219b97becb363c6d2296150ef2",
+      "rev": "d016443b1275c990cb7b278777e1129ee403191f",
       "src": "https://github.com/stevearc/conform.nvim"
     },
     "copy-reference.nvim": {
@@ -34,7 +34,7 @@
       "src": "https://github.com/femiagbabiaka/fff-snacks.nvim"
     },
     "fff.nvim": {
-      "rev": "00999514be020a3b5236131849c85206681cbf72",
+      "rev": "3a8d621eaaa938c72724d9b9c280cf9bbb749c0b",
       "src": "https://github.com/dmtrKovalenko/fff.nvim"
     },
     "friendly-snippets": {
@@ -46,7 +46,7 @@
       "src": "https://github.com/ldelossa/gh.nvim"
     },
     "gitsigns.nvim": {
-      "rev": "18afa45c4ca6dc8aaf6dacaca7559fc5c290cb48",
+      "rev": "af9d944f1975414b5642cc189fb80af65f04d547",
       "src": "https://github.com/lewis6991/gitsigns.nvim"
     },
     "grug-far.nvim": {
@@ -74,7 +74,7 @@
       "src": "https://github.com/nvim-mini/mini.icons"
     },
     "neogit": {
-      "rev": "cfc6900807fdd7b0da77dfdb4ecba8a3cb06ed9e",
+      "rev": "d2e984a303db33cf8575201b6a96e29bf757bbcf",
       "src": "https://github.com/NeogitOrg/neogit"
     },
     "neotest": {
@@ -102,7 +102,7 @@
       "src": "https://github.com/MunifTanjim/nui.nvim"
     },
     "nvim-autopairs": {
-      "rev": "3172f40c16563db871a58f20d205c710ad782311",
+      "rev": "f44225babc62e66ab77e4a9ab3af5223cbe518e4",
       "src": "https://github.com/windwp/nvim-autopairs"
     },
     "nvim-highlight-colors": {
@@ -110,7 +110,7 @@
       "src": "https://github.com/brenoprata10/nvim-highlight-colors"
     },
     "nvim-lspconfig": {
-      "rev": "679e0746bcc04d523235fe5c3af5a11bd5edf75d",
+      "rev": "6658acf2ccc5234cc779207df69e0c82abb6b5f4",
       "src": "https://github.com/neovim/nvim-lspconfig"
     },
     "nvim-nio": {
@@ -122,7 +122,7 @@
       "src": "https://github.com/kylechui/nvim-surround"
     },
     "nvim-treesitter": {
-      "rev": "194492ac65136f5ad94e1815624cc8c2c59851c1",
+      "rev": "ac130d8d0b6bbcd7e1bb77c350790739557b224b",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter"
     },
     "octo.nvim": {
@@ -130,7 +130,7 @@
       "src": "https://github.com/pwntester/octo.nvim"
     },
     "overseer.nvim": {
-      "rev": "0c2e3e4d78ef2a816a994389146ffcdeebb8938c",
+      "rev": "7ce566643eab52317c8444ccb99e812da0f85b20",
       "src": "https://github.com/stevearc/overseer.nvim"
     },
     "plenary.nvim": {
@@ -142,11 +142,11 @@
       "src": "https://github.com/MeanderingProgrammer/render-markdown.nvim"
     },
     "review.nvim": {
-      "rev": "0a379fae01709645956005f76c4650b7740931a3",
+      "rev": "36de4cb8bc2899a596a55dc3e9dafe2839ebfe5e",
       "src": "https://github.com/georgeguimaraes/review.nvim"
     },
     "sidekick.nvim": {
-      "rev": "eceeccc458b7ffc5fb90da431cfd8d7fa49e56e1",
+      "rev": "e22f2d19e06440123ef03060952eae1b9a3e66d5",
       "src": "https://github.com/folke/sidekick.nvim"
     },
     "smart-splits.nvim": {
@@ -159,7 +159,7 @@
       "src": "https://github.com/folke/snacks.nvim"
     },
     "tokyonight.nvim": {
-      "rev": "d8e9ca64c0b8e574051f14bf1486ecd12b81de89",
+      "rev": "590951094a8f0b422b17c45788500fd719de86aa",
       "src": "https://github.com/folke/tokyonight.nvim"
     },
     "which-key.nvim": {
