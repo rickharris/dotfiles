@@ -1,5 +1,5 @@
 [tools]
-lua-language-server = "3.19.2"
+lua-language-server = "3.19.4"
 marksman = "2026-02-08"
 neovim = "0.13.0"
 node = "26.15.1"
